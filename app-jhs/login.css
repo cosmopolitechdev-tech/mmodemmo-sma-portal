@@ -12,7 +12,7 @@ body {
 
 /* ── Full-width header bar ── */
 .login-header {
-  background: #6e1728;
+  background: var(--board);
   border-bottom: 1px solid var(--border);
   padding: var(--space-2) var(--space-6);
   /* min-height, not height: a long school name wraps onto centred lines inside the bar. */
@@ -21,7 +21,7 @@ body {
   align-items: center;
   /* Center the brand block above the centered login card below. */
   justify-content: center;
-  box-shadow: 0 2px 12px rgba(32, 21, 21, 0.12);
+  box-shadow: 0 2px 12px rgba(var(--shadow-rgb), 0.12);
   flex-shrink: 0;
 }
 
@@ -56,7 +56,7 @@ body {
   border-radius: var(--radius-xl);
   box-shadow:
     var(--shadow-xl),
-    0 0 0 1px rgba(142, 30, 53, 0.15);
+    0 0 0 1px rgba(var(--accent-rgb), 0.15);
   width: 92%;
   max-width: 440px;
   overflow: hidden;
@@ -65,7 +65,7 @@ body {
 
 /* ── Card header (gradient banner) ── */
 .lc-header {
-  background: linear-gradient(135deg, var(--primary) 0%, #ac2840 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
   border-bottom: 1px solid var(--border);
   color: var(--text-white);
   text-align: center;
@@ -82,7 +82,7 @@ body {
   justify-content: center;
   font-size: 1.7rem;
   margin: 0 auto var(--space-4);
-  box-shadow: 0 6px 20px rgba(142, 30, 53, 0.35);
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.35);
 }
 
 .lc-header__title {
@@ -283,8 +283,8 @@ body {
 
 .lc-input:focus {
   border-color: var(--border-focus);
-  background: rgba(142, 30, 53, 0.04);
-  box-shadow: 0 0 0 3px rgba(142, 30, 53, 0.15);
+  background: rgba(var(--accent-rgb), 0.04);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
 }
 
 /* ── Sign In button — full-width pill, maroon ── */
@@ -296,7 +296,7 @@ body {
   width: 100%;
   padding: 15px var(--space-5);
   background: var(--accent);
-  color: #fff;
+  color: var(--text-on-accent);
   border: none;
   border-radius: var(--radius-full);
   font-size: var(--font-size-base);
@@ -309,13 +309,13 @@ body {
     transform 0.1s;
   margin-top: var(--space-3);
   min-height: 52px;
-  box-shadow: 0 4px 18px rgba(142, 30, 53, 0.35);
+  box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.35);
   letter-spacing: 0.01em;
 }
 
 .lc-btn:hover {
   background: var(--accent-deep);
-  box-shadow: 0 6px 24px rgba(142, 30, 53, 0.4);
+  box-shadow: 0 6px 24px rgba(var(--accent-rgb), 0.4);
   transform: translateY(-1px);
 }
 
@@ -351,12 +351,12 @@ body {
 .lc-btn--secondary {
   background: var(--primary);
   color: var(--text-white);
-  box-shadow: 0 4px 14px rgba(32, 21, 21, 0.18);
+  box-shadow: 0 4px 14px rgba(var(--shadow-rgb), 0.18);
 }
 
 .lc-btn--secondary:hover {
-  background: #ac2840;
-  box-shadow: 0 6px 20px rgba(32, 21, 21, 0.22);
+  background: var(--primary-light);
+  box-shadow: 0 6px 20px rgba(var(--shadow-rgb), 0.22);
 }
 
 .lc-btn--secondary .btn-spinner {
@@ -407,7 +407,7 @@ body {
 /* ── Recovery key display box ── */
 .rk-box {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--text-on-accent);
   font-family: "DM Sans", monospace;
   font-size: 1.1rem;
   font-weight: 800;
@@ -523,19 +523,19 @@ body {
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   body {
     background:
-      radial-gradient(circle at 12% 18%, rgba(142, 30, 53, 0.3), transparent 42%),
-      radial-gradient(circle at 88% 82%, rgba(201, 162, 39, 0.28), transparent 45%),
+      radial-gradient(circle at 12% 18%, rgba(var(--accent-rgb), 0.3), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(47, 164, 215, 0.28), transparent 45%),
       var(--bg-page);
     background-attachment: fixed;
   }
   .login-header {
-    background: rgba(110, 23, 40, 0.82);
+    background: rgba(var(--board-rgb), 0.82);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     backdrop-filter: blur(12px) saturate(140%);
   }
   .login-card {
-    background: rgba(255, 255, 255, 0.6);
-    border-color: rgba(255, 255, 255, 0.55);
+    background: var(--glass);
+    border-color: var(--glass-border);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     backdrop-filter: blur(16px) saturate(150%);
   }
@@ -548,7 +548,7 @@ body {
     background: var(--bg-page);
   }
   .login-header {
-    background: #6e1728;
+    background: var(--board);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

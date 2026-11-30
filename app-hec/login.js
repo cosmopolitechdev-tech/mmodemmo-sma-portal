@@ -281,7 +281,7 @@
       "📋 Click Here to Copy Recovery Key",
     ]);
     copyBtn.style.cssText =
-      "margin-top:16px;width:100%;background:var(--accent);color:#ffffff;font-weight:600;box-shadow:none;";
+      "margin-top:16px;width:100%;background:var(--accent);color:var(--text-on-accent);font-weight:600;box-shadow:none;";
     copyBtn.addEventListener("click", function () {
       copyTextToClipboard(
         String(key || ""),

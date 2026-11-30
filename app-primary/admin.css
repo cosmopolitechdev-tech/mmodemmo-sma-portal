@@ -20,7 +20,7 @@
 }
 #teacherTableWrapper tbody tr:hover td.col-sticky-name,
 #teacherDetailsWrapper tbody tr:hover td.col-sticky-name {
-  background: linear-gradient(rgba(142, 30, 53, 0.05), rgba(142, 30, 53, 0.05)), var(--bg-card);
+  background: linear-gradient(rgba(var(--accent-rgb), 0.05), rgba(var(--accent-rgb), 0.05)), var(--bg-card);
 }
 
 /* AdminDashboard Mobile Responsive Overrides */

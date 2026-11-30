@@ -1894,23 +1894,21 @@ function renderAttendanceGrid(
         "<td>" +
         sanitizeDisplayValue(fullName) +
         "</td>" +
-        '<td><div class="radio-group">' +
-        '<input type="radio" class="radio-present" name="att_' +
+        '<td colspan="2"><div class="pa-switch" role="radiogroup" aria-label="Attendance">' +
+        '<label title="Present"><input type="radio" class="radio-present" name="att_' +
         sanitizeDisplayValue(sid) +
         '" value="P" ' +
         checkedP +
         " " +
         disabledAttr +
-        ">" +
-        "</div></td>" +
-        '<td><div class="radio-group">' +
-        '<input type="radio" class="radio-absent"  name="att_' +
+        '><span>P</span></label>' +
+        '<label title="Absent"><input type="radio" class="radio-absent" name="att_' +
         sanitizeDisplayValue(sid) +
         '" value="A" ' +
         checkedA +
         " " +
         disabledAttr +
-        ">" +
+        '><span>A</span></label>' +
         "</div></td>" +
         '<td><span class="week-pill ' +
         pillClass +
