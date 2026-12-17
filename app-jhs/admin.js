@@ -5999,6 +5999,7 @@ function buildOtherLevyRecordsSection(container) {
     }
     levySel.dispatchEvent(new Event("change"));
     _olMessage("Choose a levy and class, then click Load Records.");
+    _olBuildAssignPanel(container);
   });
 }
 
@@ -6060,6 +6061,135 @@ function loadOtherLevyRecords() {
       wrap.appendChild(table);
     },
   );
+}
+
+// Assign teachers to a custom levy. Lets a teacher with no fee duty collect one levy for one class.
+function _olBuildAssignPanel(container) {
+  var box = _olEl("div", { id: "olAssignPanel", style: "margin-top:var(--space-6);" });
+  box.appendChild(_olEl("div", { className: "section-header__title", style: "font-size:var(--font-size-lg);" }, "Teachers Who Collect Each Levy"));
+  box.appendChild(
+    _olEl(
+      "div",
+      { className: "section-header__subtitle", style: "margin-bottom:var(--space-3);" },
+      "Teachers with a Daily Levy, Admission Fee or Tuition Fee duty already collect every levy for their classes. Add anyone else here.",
+    ),
+  );
+  var row = _olEl("div", {
+    className: "records-filter-row",
+    style: "display:flex;gap:var(--space-4);flex-wrap:wrap;align-items:flex-end;margin-bottom:var(--space-4);",
+  });
+  var teacherSel = _olEl("select", { id: "olAssignTeacher", className: "form-control", style: "width:220px;" });
+  var levySel = _olEl("select", { id: "olAssignLevy", className: "form-control", style: "width:200px;" });
+  var classSel = _olEl("select", { id: "olAssignClass", className: "form-control", style: "width:160px;" });
+  _olFillClassOptions(classSel);
+  classSel.insertBefore(_olEl("option", { value: "ALL_CLASSES" }, "All classes"), classSel.firstChild);
+  classSel.value = "ALL_CLASSES";
+  row.appendChild(_olGroup("Teacher", teacherSel));
+  row.appendChild(_olGroup("Levy / Fee", levySel));
+  row.appendChild(_olGroup("Class Level", classSel));
+  var addBtn = _olEl("button", { id: "olAssignBtn", className: "btn btn--primary" }, "➕ Assign");
+  addBtn.addEventListener("click", function () {
+    if (!teacherSel.value || !levySel.value) {
+      showToast("Choose a teacher and a levy.", "warning");
+      return;
+    }
+    addBtn.disabled = true;
+    _olCall(
+      "assignTeacherToCustomLevy",
+      { staffId: teacherSel.value, levyCode: levySel.value, classLevel: classSel.value },
+      [teacherSel.value, levySel.value, classSel.value],
+      function (r) {
+        addBtn.disabled = false;
+        if (_checkAuthCode(r)) return;
+        if (!r || !r.success) {
+          showToast((r && r.message) || "Could not save the assignment.", "error");
+          return;
+        }
+        showToast("Assigned. The teacher sees the levy the next time they sign in.", "success");
+        _olLoadAssignments();
+      },
+    );
+  });
+  row.appendChild(addBtn);
+  box.appendChild(row);
+  box.appendChild(_olEl("div", { id: "olAssignTable", className: "table-wrapper" }));
+  container.appendChild(box);
+  _olLoadAssignments();
+}
+
+function _olAssignMessage(text) {
+  var wrap = document.getElementById("olAssignTable");
+  wrap.textContent = "";
+  wrap.appendChild(_olEl("div", { className: "empty-state__body" }, text));
+}
+
+function _olLoadAssignments() {
+  _olAssignMessage("Loading…");
+  _olCall("getCustomLevyAssignments", {}, [], function (r) {
+    if (_checkAuthCode(r)) return;
+    if (!r || !r.success) {
+      _olAssignMessage((r && r.message) || "Could not load the assignments.");
+      return;
+    }
+    var teacherSel = document.getElementById("olAssignTeacher");
+    var levySel = document.getElementById("olAssignLevy");
+    var keepTeacher = teacherSel.value;
+    var keepLevy = levySel.value;
+    teacherSel.textContent = "";
+    (r.teachers || []).forEach(function (t) {
+      teacherSel.appendChild(_olEl("option", { value: t.staff_id }, t.name + " (" + t.staff_id + ")"));
+    });
+    levySel.textContent = "";
+    (r.levies || []).forEach(function (l) {
+      levySel.appendChild(_olEl("option", { value: l.levy_code }, l.levy_name));
+    });
+    if (keepTeacher) teacherSel.value = keepTeacher;
+    if (keepLevy) levySel.value = keepLevy;
+    document.getElementById("olAssignBtn").disabled = !(r.levies || []).length || !(r.teachers || []).length;
+    var list = r.assignments || [];
+    if (list.length === 0) {
+      _olAssignMessage("No extra levy collectors yet.");
+      return;
+    }
+    var table = _olEl("table", { className: "table table--striped" });
+    var head = _olEl("tr");
+    ["Teacher", "Staff ID", "Levy / Fee", "Class Level", ""].forEach(function (h) {
+      head.appendChild(_olEl("th", {}, h));
+    });
+    var thead = _olEl("thead");
+    thead.appendChild(head);
+    table.appendChild(thead);
+    var tbody = _olEl("tbody");
+    list.forEach(function (a) {
+      var tr = _olEl("tr");
+      [a.teacher_name, a.staff_id, a.levy_name, a.class_level === "ALL_CLASSES" ? "All classes" : a.class_level].forEach(function (v) {
+        tr.appendChild(_olEl("td", {}, String(v || "")));
+      });
+      var td = _olEl("td");
+      var rm = _olEl("button", { className: "btn btn--danger btn--sm" }, "Remove");
+      rm.addEventListener("click", function () {
+        if (!confirm("Stop " + a.teacher_name + " collecting " + a.levy_name + "?")) return;
+        rm.disabled = true;
+        _olCall(
+          "revokeCustomLevyAssignment",
+          { staffId: a.staff_id, levyCode: a.levy_code, classLevel: a.class_level },
+          [a.staff_id, a.levy_code, a.class_level],
+          function (res) {
+            if (_checkAuthCode(res)) return;
+            if (!res || !res.success) showToast((res && res.message) || "Could not remove it.", "error");
+            _olLoadAssignments();
+          },
+        );
+      });
+      td.appendChild(rm);
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    var wrap = document.getElementById("olAssignTable");
+    wrap.textContent = "";
+    wrap.appendChild(table);
+  });
 }
 
 function _olCall(fn, obj, arr, onOk) {

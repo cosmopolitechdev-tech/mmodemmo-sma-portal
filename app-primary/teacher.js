@@ -2759,20 +2759,27 @@ function submitTermlyFeePayments(feeType, prefix) {
 // The entered figure is the student's TOTAL for the term (termly) or for the chosen day (daily).
 var CUSTOM_LEVIES = [];
 var CUSTOM_LEVY_STATE = { levy: null, classLevel: "", levyDate: "", rate: 0, students: [] };
-var CUSTOM_LEVY_COLLECTOR_TYPES = ["Daily_Levy", "Admission_Fee", "Tuition_Fee"];
-
-// Classes this teacher may collect custom levies for.
+// Classes this teacher may collect custom levies for, over every levy the server offers them.
 function _customLevyClasses() {
   var classes = [];
-  SESSION.assignments.forEach(function (a) {
-    if (
-      CUSTOM_LEVY_COLLECTOR_TYPES.indexOf(a.assignment_type) !== -1 &&
-      classes.indexOf(a.class_level) === -1
-    ) {
-      classes.push(a.class_level);
-    }
+  CUSTOM_LEVIES.forEach(function (l) {
+    (l.classes || []).forEach(function (cl) {
+      if (classes.indexOf(cl) === -1) classes.push(cl);
+    });
   });
   return classes;
+}
+
+// Fills the class list with the classes this teacher may collect the chosen levy for.
+function _clFillClasses(classSel, levyCode) {
+  var levy = null;
+  CUSTOM_LEVIES.forEach(function (l) {
+    if (l.levy_code === levyCode) levy = l;
+  });
+  classSel.textContent = "";
+  ((levy && levy.classes) || []).forEach(function (cl) {
+    classSel.appendChild(_clEl("option", { value: cl }, cl));
+  });
 }
 
 // Creates an element with attributes and optional text (never parses HTML).
@@ -2843,9 +2850,7 @@ function buildCustomLevyTabContent() {
     );
   });
   var classSel = _clEl("select", { id: "clClassSelect", className: "form-control", style: "max-width:170px;" });
-  _customLevyClasses().forEach(function (cl) {
-    classSel.appendChild(_clEl("option", { value: cl }, cl));
-  });
+  _clFillClasses(classSel, levySel.value);
   var dateInput = _clEl("input", { id: "clDateInput", type: "date", className: "form-control", style: "max-width:170px;" });
   dateInput.value = _clToday();
   dateInput.max = _clToday();
@@ -2887,6 +2892,7 @@ function buildCustomLevyTabContent() {
         return;
       }
       el.dataset.current = el.value;
+      if (el === levySel) _clFillClasses(classSel, levySel.value);
       _clResetGrid();
       _clApplyLevyKind();
     });
