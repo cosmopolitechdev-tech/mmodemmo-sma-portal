@@ -3200,6 +3200,15 @@ function collectSbaValues(gridContainer, students) {
 
 // SECTION 23: HANDLE SAVE WITH RETRY
 
+// student_id -> true for students a save left out for a second Ghanaian language.
+function _languageSkippedIds(result) {
+  var ids = {};
+  ((result && result.languageSkipped) || []).forEach(function (s) {
+    ids[s.student_id] = true;
+  });
+  return ids;
+}
+
 // Generic save handler: disables the button, calls the save action with its named payload, and
 // shows a success/duplicate/error toast with retry support.
 function handleSaveWithRetry(saveFunction, params, saveButton, onSuccess) {
@@ -3314,7 +3323,16 @@ function handleSaveWithRetry(saveFunction, params, saveButton, onSuccess) {
           return;
         }
         _reenable();
-        showToast(result.message || "Saved successfully!", "success");
+        if (result.languageSkipped && result.languageSkipped.length) {
+          // A student takes one Ghanaian language: say plainly who was left out.
+          showModal(
+            "One Ghanaian Language",
+            "<p>" + sanitizeDisplayValue(result.message) + "</p>",
+            [{ label: "OK", cls: "btn--accent", action: function () { closeModal(); } }],
+          );
+        } else {
+          showToast(result.message || "Saved successfully!", "success");
+        }
         if (onSuccess) onSuccess(result);
       },
       function (err) {
