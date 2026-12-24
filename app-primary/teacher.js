@@ -3488,11 +3488,13 @@ function submitSba() {
       sbaRecords: collected.records,
     };
 
-    handleSaveWithRetry("saveSbaMarks", params, saveBtn, function () {
+    handleSaveWithRetry("saveSbaMarks", params, saveBtn, function (result) {
       // The server keeps a stored mark when its field is sent blank, so merge the same way.
       var previous = SBA_EXISTING;
+      var notSaved = _languageSkippedIds(result);
       SBA_EXISTING = {};
       collected.records.forEach(function (r) {
+        if (notSaved[r.student_id]) return;
         var merged = Object.assign({}, previous[r.student_id] || {});
         Object.keys(r).forEach(function (k) {
           if (r[k] !== null) merged[k] = r[k];
